@@ -1175,6 +1175,41 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
     }
     for surface in show.unwrap_or("").split(',').map(str::trim) {
         match surface {
+            // Ferrite's player bar styles and TV mode, for screenshots.
+            "bar-wave" => {
+                app.settings.bar_style = crate::settings::BarStyle::Wave;
+                app.settings.progress_sprite = crate::settings::ProgressSprite::Off;
+                // A song's shape is learned from its sound; demo playback
+                // has none, so draw a plausible one.
+                if let Some(now) = app.now_playing() {
+                    let columns = (0..96)
+                        .map(|i| {
+                            let t = i as f32 / 96.0;
+                            let build = (t * 3.2).min(1.0);
+                            let drop = if (0.55..0.75).contains(&t) { 1.35 } else { 1.0 };
+                            0.12 + 0.18 * build * drop * (0.6 + 0.4 * (t * 41.0).sin().abs())
+                        })
+                        .collect();
+                    app.extras.shapes.insert(now.uri, (0, columns));
+                }
+            }
+            "bar-groove" => {
+                app.settings.bar_style = crate::settings::BarStyle::Groove;
+                app.settings.progress_sprite = crate::settings::ProgressSprite::Off;
+            }
+            "bar-pulse" => {
+                app.settings.bar_style = crate::settings::BarStyle::Pulse;
+                app.settings.progress_sprite = crate::settings::ProgressSprite::Off;
+            }
+            "bar-lyrics" => {
+                app.settings.bar_style = crate::settings::BarStyle::Lyrics;
+                app.settings.progress_sprite = crate::settings::ProgressSprite::Off;
+            }
+            "volume-steps" => app.settings.volume_style = crate::settings::VolumeStyle::Steps,
+            "volume-ramp" => app.settings.volume_style = crate::settings::VolumeStyle::Ramp,
+            "cover-vinyl" => app.settings.cover_style = crate::settings::CoverStyle::Vinyl,
+            "cover-square" => app.settings.cover_style = crate::settings::CoverStyle::Square,
+            "tv" => app.tv_mode = true,
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
