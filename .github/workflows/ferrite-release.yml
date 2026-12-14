@@ -1,0 +1,56 @@
+name: Ferrite release
+
+# Push a tag that matches Cargo.toml's version (v0.18.0) to publish a signed
+# Windows release. Installed copies find it through src/updates.rs, check
+# checksums.txt.sig against assets/update-public-key.hex, and update.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The tag and the crate version must agree
+        shell: bash
+        run: |
+          v=$(grep -m1 -E '^version[[:space:]]*=' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ "${GITHUB_REF_NAME#v}" != "$v" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml's $v"
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: cargo build --release --no-default-features --features soloist-native-audio
+      - name: Package
+        shell: bash
+        run: |
+          name="spotifast-${GITHUB_REF_NAME}-x86_64-pc-windows-msvc"
+          mkdir -p "dist/$name"
+          cp target/release/spotifast.exe README.md LICENSE "dist/$name/"
+          cd dist
+          7z a "$name.zip" "$name"
+          rm -r "$name"
+          sha256sum "$name.zip" > checksums.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Sign checksums
+        env:
+          FERRITE_UPDATE_SIGNING_KEY: ${{ secrets.FERRITE_UPDATE_SIGNING_KEY }}
+        run: node packaging/ferrite/sign-checksums.mjs dist/checksums.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          name: Ferrite ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
