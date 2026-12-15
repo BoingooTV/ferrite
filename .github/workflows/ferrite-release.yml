@@ -40,7 +40,21 @@ jobs:
           cd dist
           7z a "$name.zip" "$name"
           rm -r "$name"
-          sha256sum "$name.zip" > checksums.txt
+      # The setup program: per-user install with a Start menu entry. Inno
+      # Setup comes with the runner image; install it if an image lacks it.
+      - name: Setup program
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" /DArch=x86_64 "/DBinary=$PWD\target\release\spotifast.exe" "/DOutputDir=$PWD\dist" packaging\windows\spotifast.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum *.zip *-setup.exe > checksums.txt
+          cat checksums.txt
       - uses: actions/setup-node@v5
         with:
           node-version: 22
