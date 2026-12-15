@@ -9,7 +9,7 @@ fn an_unavailable_display_leaves_a_useful_log_without_a_console() {
         rand::random::<u64>()
     ));
     std::fs::create_dir(&directory).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_spotifast"))
+    let output = Command::new(env!("CARGO_BIN_EXE_ferrite"))
         .args(["--demo", "--demo-shot"])
         .arg(directory.join("unused.png"))
         .arg("--demo-data")

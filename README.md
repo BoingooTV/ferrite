@@ -72,7 +72,7 @@ Most of it lives in the command palette: press Ctrl+K and type. The full list is
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/BoingooTV/ferrite/releases/latest), unpack it and run `spotifast.exe`. Ferrite updates itself: each release is signed, and an installed copy checks the signature before it installs anything.
+Download the zip from the [latest release](https://github.com/BoingooTV/ferrite/releases/latest), unpack it and run `ferrite.exe`, or run the setup program for a Start menu entry. Ferrite updates itself: each release is signed, and an installed copy checks the signature before it installs anything.
 
 ## Build it yourself
 
@@ -80,7 +80,7 @@ Download the zip from the [latest release](https://github.com/BoingooTV/ferrite/
 cargo build --release --no-default-features --features soloist-native-audio
 ```
 
-The binary is `target\release\spotifast.exe`. `packaging\windows\install-shortcuts.ps1` adds Start menu and desktop shortcuts.
+The binary is `target\release\ferrite.exe`. `packaging\windows\install-shortcuts.ps1` adds Start menu and desktop shortcuts.
 
 ## Credits
 

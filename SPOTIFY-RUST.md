@@ -142,7 +142,7 @@ Until step 1 the update check stays off, because no release could verify against
 
 ```powershell
 cargo build --release --no-default-features --features soloist-native-audio
-Copy-Item target\release\spotifast.exe "dist\Ferrite.exe"
+Copy-Item target\release\ferrite.exe "dist\Ferrite.exe"
 ```
 
 `packaging\windows\install-shortcuts.ps1` then makes Start menu and desktop shortcuts with the vinyl logo.

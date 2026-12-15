@@ -1,12 +1,12 @@
 ﻿; Ferrite's Windows installer, built by .github/workflows/ferrite-release.yml
 ; with Inno Setup 6.3 or later from a release binary:
 ;
-;   iscc /DVersion=0.18.2 /DArch=x86_64 /DBinary=...\spotifast.exe ^
-;        /DOutputDir=dist packaging\windows\spotifast.iss
+;   iscc /DVersion=0.18.3 /DArch=x86_64 /DBinary=...\ferrite.exe ^
+;        /DOutputDir=dist packaging\windows\ferrite.iss
 ;
 ; It needs no administrator rights: the program goes to the user's own
 ; Programs folder with a Start menu entry, and a running copy is closed
-; before an update replaces it. The spotifast-installer.txt beside the
+; before an update replaces it. The ferrite-installer.txt beside the
 ; program tells the updater to update through the next setup program.
 
 #ifndef Version
@@ -28,7 +28,7 @@
 #endif
 
 #define AppName "Ferrite"
-#define AppExeName "spotifast.exe"
+#define AppExeName "ferrite.exe"
 #define AppIdentity "Ferrite"
 
 [Setup]
@@ -51,7 +51,7 @@ ArchitecturesInstallIn64BitMode={#InnoArch}
 MinVersion=10.0
 LicenseFile=..\..\LICENSE
 OutputDir={#OutputDir}
-OutputBaseFilename=spotifast-v{#Version}-{#Arch}-pc-windows-msvc-setup
+OutputBaseFilename=ferrite-v{#Version}-{#Arch}-pc-windows-msvc-setup
 SetupIconFile=..\..\assets\ferrite\ferrite.ico
 Compression=lzma2/max
 SolidCompression=yes
@@ -75,7 +75,12 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Source: "{#Binary}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "spotifast-installer.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "ferrite-installer.txt"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; 0.18.2 and earlier installed the program as spotifast.exe.
+Type: files; Name: "{app}\spotifast.exe"
+Type: files; Name: "{app}\spotifast-installer.txt"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"

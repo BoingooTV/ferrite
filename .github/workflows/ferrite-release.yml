@@ -34,9 +34,11 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          name="spotifast-${GITHUB_REF_NAME}-x86_64-pc-windows-msvc"
+          name="ferrite-${GITHUB_REF_NAME}-x86_64-pc-windows-msvc"
           mkdir -p "dist/$name"
-          cp target/release/spotifast.exe README.md LICENSE "dist/$name/"
+          cp target/release/ferrite.exe README.md LICENSE "dist/$name/"
+          # Tells the updater this copy updates by replacing itself from the zip.
+          printf 'ferrite-portable-v1\n' > "dist/$name/ferrite-portable.txt"
           cd dist
           7z a "$name.zip" "$name"
           rm -r "$name"
@@ -47,7 +49,7 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
-          & $iscc "/DVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" /DArch=x86_64 "/DBinary=$PWD\target\release\spotifast.exe" "/DOutputDir=$PWD\dist" packaging\windows\spotifast.iss
+          & $iscc "/DVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" /DArch=x86_64 "/DBinary=$PWD\target\release\ferrite.exe" "/DOutputDir=$PWD\dist" packaging\windows\ferrite.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
       - name: Checksums
         shell: bash

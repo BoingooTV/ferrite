@@ -74,10 +74,15 @@ pub const CONFIG: UpdateConfig = UpdateConfig {
     // checksums.txt lists them (#737): an AppImage replaces itself with the
     // next one.
     appimage: true,
+    // The downloads and the program are named ferrite. Copies installed as
+    // spotifast.exe (0.18.2 and earlier) are still found by that name and
+    // its markers, and an update replaces them with ferrite.exe.
+    legacy_names: &["spotifast"],
+    legacy_windows_installs: &["Programs/Ferrite/spotifast.exe"],
     ..UpdateConfig::new(
         "BoingooTV/ferrite",
         "Ferrite",
-        "spotifast",
+        "ferrite",
         env!("CARGO_PKG_VERSION"),
     )
 };
